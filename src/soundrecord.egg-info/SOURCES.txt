@@ -1,0 +1,16 @@
+README.md
+pyproject.toml
+src/soundrecord/__init__.py
+src/soundrecord/__main__.py
+src/soundrecord.egg-info/PKG-INFO
+src/soundrecord.egg-info/SOURCES.txt
+src/soundrecord.egg-info/dependency_links.txt
+src/soundrecord.egg-info/entry_points.txt
+src/soundrecord.egg-info/requires.txt
+src/soundrecord.egg-info/top_level.txt
+src/soundrecord/application/__init__.py
+src/soundrecord/domain/__init__.py
+src/soundrecord/infrastructure/__init__.py
+src/soundrecord/infrastructure/logging_setup.py
+src/soundrecord/presentation/__init__.py
+src/soundrecord/presentation/main_window.py

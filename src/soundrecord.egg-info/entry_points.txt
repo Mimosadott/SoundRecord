@@ -1,0 +1,2 @@
+[console_scripts]
+soundrecord = soundrecord.__main__:main
