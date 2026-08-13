@@ -52,4 +52,4 @@ python -m PyInstaller --noconfirm --clean --windowed --onedir --collect-data ima
 
 ## 开源许可
 
-仓库当前**尚未附带开源许可证**；在添加许可证前，代码默认不授予他人复制、修改或再分发权限。准备正式开源发布前，请由仓库所有者选择并添加许可证（例如 MIT）。
+本项目使用 [MIT License](LICENSE)。你可以使用、复制、修改、分发和商业使用代码，但必须保留版权与许可证文本；软件按“现状”提供，不附带担保。详见 [LICENSE](LICENSE)。

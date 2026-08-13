@@ -46,4 +46,4 @@ Current version: 1.0.0. See the [Roadmap](docs/roadmap.md) for completed work, l
 
 ## License
 
-This repository currently has **no open-source license**. Until the owner adds one, the code does not grant permission to copy, modify, or redistribute it. The repository owner should select and add a license (for example, MIT) before a public open-source release.
+This project is licensed under the [MIT License](LICENSE). You may use, copy, modify, distribute, sublicense, and sell the software, provided that the copyright notice and license text are retained. The software is provided "as is", without warranty. See [LICENSE](LICENSE).
