@@ -6,7 +6,11 @@ from pathlib import Path
 
 import pytest
 
-from soundrecord.domain.recording_file import build_available_output_path, validate_output_directory
+from soundrecord.domain.recording_file import (
+    build_available_output_path,
+    validate_file_prefix,
+    validate_output_directory,
+)
 from soundrecord.infrastructure.recovery import find_recoverable_recordings
 from soundrecord.infrastructure.wav_writer import TEMPORARY_FILE_SUFFIX, WavRecordingWriter
 
@@ -26,6 +30,21 @@ def test_validate_output_directory_rejects_a_file(tmp_path: Path) -> None:
     file_path.touch()
     with pytest.raises(ValueError):
         validate_output_directory(file_path)
+
+
+def test_build_available_output_path_uses_custom_prefix(tmp_path: Path) -> None:
+    """A user prefix is preserved and defaults are used when it is empty."""
+    recorded_at = datetime(2026, 8, 12, 14, 30, 0)
+    assert build_available_output_path(tmp_path, recorded_at, "恶搞语音").name.startswith(
+        "恶搞语音_"
+    )
+    assert validate_file_prefix("") == "录音"
+
+
+def test_validate_file_prefix_rejects_reserved_characters() -> None:
+    """A prefix cannot be used to create a nested or invalid Windows path."""
+    with pytest.raises(ValueError):
+        validate_file_prefix("wrong/name")
 
 
 def test_wav_writer_finalizes_a_readable_pcm_file(tmp_path: Path) -> None:

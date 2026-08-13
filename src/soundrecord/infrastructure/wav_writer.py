@@ -19,6 +19,7 @@ class WavRecordingWriter:
         self.output_path = output_path
         self.temporary_path = output_path.with_suffix(output_path.suffix + TEMPORARY_FILE_SUFFIX)
         self._closed = False
+        self._has_frames = False
         self._writer = wave.open(  # noqa: SIM115 - intentionally open for streaming frames.
             str(self.temporary_path), "wb"
         )
@@ -31,6 +32,12 @@ class WavRecordingWriter:
         if self._closed:
             raise RuntimeError("Cannot write after the WAV writer is closed.")
         self._writer.writeframesraw(frames)
+        self._has_frames = self._has_frames or bool(frames)
+
+    @property
+    def has_frames(self) -> bool:
+        """Return whether at least one PCM block was written."""
+        return self._has_frames
 
     def finalize(self) -> Path:
         """Close the WAV file and atomically move it to the requested output path."""

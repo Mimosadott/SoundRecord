@@ -9,7 +9,9 @@ import numpy as np
 
 from soundrecord.application.recording_service import RecordingService
 from soundrecord.domain.audio_capture import AudioCaptureError
+from soundrecord.domain.export_options import ExportFormat, ExportOptions
 from soundrecord.domain.recording_state import RecordingState
+from soundrecord.infrastructure.audio_exporter import AudioExportError
 
 
 class FakeRecorder:
@@ -42,12 +44,40 @@ class FakeCaptureFactory:
         self.started.set()
         return self.recorder
 
+    def default_device_id(self) -> str:
+        """Return a stable fake default device identifier."""
+        return "default-device"
+
 
 class FailingCaptureFactory:
     """Fail while the capture worker opens the default device."""
 
     def create(self, sample_rate: int, channels: int) -> FakeRecorder:
         raise AudioCaptureError("未检测到可用的默认播放设备。")
+
+    def default_device_id(self) -> str:
+        """Return a fake device identifier before opening capture."""
+        return "missing-device"
+
+
+class ChangedDeviceCaptureFactory(FakeCaptureFactory):
+    """Report a different default device after capture starts."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self._calls = 0
+
+    def default_device_id(self) -> str:
+        """Change the reported device after the initial start-time lookup."""
+        self._calls += 1
+        return "first-device" if self._calls == 1 else "second-device"
+
+
+class FailingAudioExporter:
+    """Simulate an optional MP3 conversion error after WAV finalization."""
+
+    def export(self, wav_path: Path, options: ExportOptions) -> Path:
+        raise AudioExportError("音频导出失败，原始 WAV 已保留。")
 
 
 def test_service_records_and_finalizes_a_wav_file(tmp_path: Path) -> None:
@@ -88,3 +118,43 @@ def test_service_pause_resume_and_cancel_discards_output(tmp_path: Path) -> None
     assert service.state is RecordingState.RECORDING
     service.cancel()
     assert not list(tmp_path.glob("*.wav"))
+
+
+def test_service_allows_directory_change_after_saving(tmp_path: Path) -> None:
+    """A completed recording does not prevent choosing a new next destination."""
+    factory = FakeCaptureFactory()
+    service = RecordingService(factory, tmp_path)
+    service.start()
+    assert factory.started.wait(timeout=1)
+    service.stop()
+    next_directory = tmp_path / "next"
+    next_directory.mkdir()
+    service.set_output_directory(next_directory)
+
+
+def test_service_saves_partial_recording_when_device_changes(tmp_path: Path) -> None:
+    """A default-device change safely preserves already captured audio."""
+    factory = ChangedDeviceCaptureFactory()
+    service = RecordingService(factory, tmp_path)
+    service.start()
+    assert factory.started.wait(timeout=1)
+    time.sleep(0.4)
+    result = service.stop()
+    assert result.output_path is not None
+    assert result.error_message == "播放设备已切换，已安全保存当前录音。"
+    assert service.state is RecordingState.FAILED
+
+
+def test_service_returns_saved_wav_when_mp3_export_fails(tmp_path: Path) -> None:
+    """A failed optional MP3 export leaves the finalized WAV visible to the user."""
+    factory = FakeCaptureFactory()
+    service = RecordingService(factory, tmp_path, audio_exporter=FailingAudioExporter())
+    service.set_export_options(ExportOptions(ExportFormat.MP3))
+    service.start()
+    assert factory.started.wait(timeout=1)
+    result = service.stop()
+    assert result.output_path is not None
+    assert result.output_path.suffix == ".wav"
+    assert result.output_path.exists()
+    assert result.error_message == "音频导出失败，原始 WAV 已保留。"
+    assert service.state is RecordingState.SAVED

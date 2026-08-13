@@ -4,6 +4,7 @@ Version: 0.1.0
 Summary: A lightweight Windows system-audio recorder.
 Requires-Python: <3.14,>=3.12
 Description-Content-Type: text/markdown
+Requires-Dist: imageio-ffmpeg==0.6.0
 Requires-Dist: numpy==2.2.3
 Requires-Dist: PySide6==6.8.3
 Requires-Dist: soundcard==0.4.5
@@ -14,7 +15,7 @@ Requires-Dist: ruff==0.9.10; extra == "dev"
 
 # SoundRecord
 
-一个轻量的 Windows 桌面工具，用于录制系统播放的声音并导出 WAV 文件。
+一个轻量的 Windows 桌面工具，用于录制系统播放的声音，并导出 WAV 或 MP3 文件。可选音量标准化会将输出调整至 -16 LUFS；MP3 使用 192 kbps。
 
 ## 开发环境
 
@@ -35,8 +36,7 @@ ruff format .                          # 格式化代码
 ruff format --check .                  # 检查格式
 ruff check .                           # 静态检查
 pytest                                 # 运行自动化测试
-python -m PyInstaller --noconfirm --windowed --name SoundRecord src/soundrecord/__main__.py
+python -m PyInstaller --noconfirm --clean --windowed --onedir --collect-data imageio_ffmpeg --name SoundRecord src/soundrecord/__main__.py
 ```
 
-打包产物位于 `dist/SoundRecord/`。实际 WASAPI 录制功能完成后，按 `docs/manual-audio-test-plan.md` 在 Windows 真机验证。
-
+打包产物位于 `dist/SoundRecord/`，将整个目录复制到其他 Windows 10/11 设备后运行 `SoundRecord.exe`，无需安装 Python。实际 WASAPI 录制功能完成后，按 `docs/manual-audio-test-plan.md` 在 Windows 真机验证。
